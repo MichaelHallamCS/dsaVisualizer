@@ -29,9 +29,8 @@ async function step(ctx, line) {
     return ctx.getIsSorting();
 }
 
-const QUEUED = 'var(--warning)';
-const CHECKING = 'var(--danger)';
-const CHECKED = 'var(--success)';
+const PARTIALLY_VISITED = 'var(--warning)';
+const FULLY_VISITED = 'var(--success)';
 
 export async function breadthFirstSearch (bars, delay, getIsSorting, getSpeed, highlight, arr, root = buildTree(arr)){
     const ctx = {bars, delay, getIsSorting, getSpeed, highlight, arr};
@@ -47,24 +46,23 @@ export async function breadthFirstSearch (bars, delay, getIsSorting, getSpeed, h
 
     if (!await step(ctx, 11)) return;
 
-    colorNode(root.index, QUEUED);
+    colorNode(root.index, PARTIALLY_VISITED);
     while (queue.length > 0) {
         if (!await step(ctx, 12)) return;
         const node = queue.shift();
-        colorNode(node.index, CHECKING);
         if (!await step(ctx, 13)) return;
         order.push(node.data);
         if (!await step(ctx, 14)) return;
         if (node.left){
             queue.push(node.left);
-            colorNode(node.left.index, QUEUED);
+            colorNode(node.left.index, PARTIALLY_VISITED);
         } 
         if (!await step(ctx, 15)) return;
         if (node.right){
             queue.push(node.right);
-            colorNode(node.right.index, QUEUED);
+            colorNode(node.right.index, PARTIALLY_VISITED);
         }
-        colorNode(node.index, CHECKED);
+        colorNode(node.index, FULLY_VISITED);
     }
     if (!await step(ctx, 17)) return;
     if (!await step(ctx, -1)) return;

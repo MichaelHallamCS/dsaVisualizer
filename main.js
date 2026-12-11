@@ -71,10 +71,9 @@ const keys = {
     {color: 'var(--success)',       label: 'Found'}
     ],
     bfs: [
-    { color: 'var(--accent-color)', label: 'Default' },
-    { color: 'var(--warning)',      label: 'Queued'},
-    { color: 'var(--danger)',       label: 'Checking' },
-    {color: 'var(--success)',       label: 'Checked'}
+    { color: 'var(--accent-color)', label: 'Unvisited' },
+    { color: 'var(--warning)',      label: 'Partially Visited'},
+    {color: 'var(--success)',       label: 'Fully Visited'}
     ],
     dfs: [
     { color: 'var(--accent-color)', label: 'Unvisited' },
