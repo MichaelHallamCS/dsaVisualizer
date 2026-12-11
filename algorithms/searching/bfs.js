@@ -32,8 +32,8 @@ async function step(ctx, line) {
 const PARTIALLY_VISITED = 'var(--warning)';
 const FULLY_VISITED = 'var(--success)';
 
-export async function breadthFirstSearch (bars, delay, getIsSorting, getSpeed, highlight, arr, root = buildTree(arr)){
-    const ctx = {bars, delay, getIsSorting, getSpeed, highlight, arr};
+export async function breadthFirstSearch (delay, getIsSorting, getSpeed, highlight, arr, root = buildTree(arr)){
+    const ctx = {delay, getIsSorting, getSpeed, highlight, arr};
     if (!await step(ctx, 7)) return;
 
     if (!root) return [];

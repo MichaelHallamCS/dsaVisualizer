@@ -7,6 +7,7 @@ import {linearSearch, linearInfo} from './algorithms/searching/linearSearch.js';
 import {binarySearch, binaryInfo} from './algorithms/searching/binarySearch.js';
 import { breadthFirstSearch, bfsInfo } from './algorithms/searching/bfs.js';
 import { depthFirstSearch, dfsInfo } from './algorithms/searching/dfs.js';
+import { djikstrasAlgorithm, dijkstraInfo } from './algorithms/searching/djikstras.js';
 
 const canvas = document.getElementById('visualizer-canvas');
 const startBtn = document.getElementById('start-btn');
@@ -81,6 +82,27 @@ const keys = {
     {color: 'var(--success)',       label: 'Fully Visited'}
     ]
 }
+
+const GRAPH = {
+    nodes: [
+        { id: 'A', x: 0.10, y: 0.50 },
+        { id: 'B', x: 0.35, y: 0.15 },
+        { id: 'C', x: 0.35, y: 0.85 },
+        { id: 'D', x: 0.65, y: 0.15 },
+        { id: 'E', x: 0.65, y: 0.85 },
+        { id: 'F', x: 0.90, y: 0.50 }
+    ],
+    edges: [
+        { from: 'A', to: 'B', weight: 4 },
+        { from: 'A', to: 'C', weight: 2 },
+        { from: 'B', to: 'C', weight: 1 },
+        { from: 'B', to: 'D', weight: 5 },
+        { from: 'C', to: 'E', weight: 8 },
+        { from: 'D', to: 'E', weight: 2 },
+        { from: 'D', to: 'F', weight: 3 },
+        { from: 'E', to: 'F', weight: 6 }
+    ]
+};
 
 function renderKey(algoId) {
     keyElement.innerHTML = (keys[algoId] || [])
@@ -228,6 +250,116 @@ function generateTree(arr) {
     canvas.appendChild(wrapper);
 }
 
+function generateGraph(graph) {
+    canvas.innerHTML = '';
+
+    const W = 600, H = 360, R = 20;
+    const pos = Object.fromEntries(
+        graph.nodes.map(n => [n.id, { x: n.x * W, y: n.y * H }])
+    );
+
+    const container = document.createElement('div');
+    container.classList.add('graph-view');
+    container.style.cssText = `position: relative; width: ${W}px; height: ${H}px; max-width: 100%;`;
+
+    graph.edges.forEach(({ from, to, weight }) => {
+        const p = pos[from], c = pos[to];
+        const dx = c.x - p.x, dy = c.y - p.y;
+        const length = Math.hypot(dx, dy);
+        const angle = Math.atan2(dy, dx) * (180 / Math.PI);
+        const key = [from, to].sort().join('-');   // same key either direction
+
+        const edge = document.createElement('div');
+        edge.classList.add('graph-edge');
+        edge.dataset.edge = key;
+        edge.style.cssText = `
+            position: absolute;
+            left: ${p.x}px; top: ${p.y - 1}px;
+            width: ${length}px; height: 2px;
+            background-color: var(--text-dim);
+            transform-origin: 0 50%;
+            transform: rotate(${angle}deg);
+            transition: background-color 0.2s;
+        `;
+        container.appendChild(edge);
+
+        const label = document.createElement('div');
+        label.classList.add('edge-weight');
+        label.dataset.edge = key;
+        label.textContent = weight;
+        label.style.cssText = `
+            position: absolute;
+            left: ${(p.x + c.x) / 2}px; top: ${(p.y + c.y) / 2}px;
+            transform: translate(-50%, -50%);
+            padding: 1px 6px; border-radius: 10px; font-size: 12px;
+            background-color: var(--bg-color, #0f172a); color: var(--text-dim);
+        `;
+        container.appendChild(label);
+    });
+
+    graph.nodes.forEach(({ id }) => {
+        const { x, y } = pos[id];
+
+        const node = document.createElement('div');
+        node.classList.add('graph-node');
+        node.dataset.id = id;
+        node.style.cssText = `
+            position: absolute;
+            left: ${x - R}px; top: ${y - R}px;
+            width: ${R * 2}px; height: ${R * 2}px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            background-color: var(--accent-color);
+            color: #fff; font-weight: bold;
+            transition: background-color 0.2s;
+        `;
+        node.textContent = id;
+
+        const dist = document.createElement('div');
+        dist.classList.add('node-dist');
+        dist.textContent = '∞';
+        dist.style.cssText = `
+            position: absolute; top: ${R * 2 + 2}px; left: 0; width: 100%;
+            text-align: center; font-size: 11px; font-weight: normal;
+            color: var(--text-dim);
+        `;
+
+        node.appendChild(dist);
+        container.appendChild(node);
+    });
+
+        const row = document.createElement('div');
+    row.classList.add('dist-array');
+    row.style.cssText = 'display: flex; gap: 6px; margin-top: 16px;';
+
+    graph.nodes.forEach(({ id }) => {
+        const cell = document.createElement('div');
+        cell.classList.add('dist-cell');
+        cell.dataset.id = id;
+        cell.style.cssText = `
+            width: 40px; padding: 6px 0; text-align: center; border-radius: 6px;
+            background-color: var(--accent-color); color: #fff; font-weight: bold;
+            transition: background-color 0.2s;
+        `;
+
+        const dist = document.createElement('span');
+        dist.classList.add('cell-dist');
+        dist.textContent = '∞';
+
+        const label = document.createElement('div');
+        label.textContent = id;
+        label.style.cssText = 'font-size: 10px; font-weight: normal; opacity: 0.7;';
+
+        cell.append(dist, label);
+        row.appendChild(cell);
+    });
+
+        const wrapper = document.createElement('div');
+    wrapper.style.cssText = 'display: flex; flex-direction: column; align-items: center; width: 100%;';
+    wrapper.append(container, row);
+    canvas.appendChild(wrapper);
+}
+
 /**
  * Manages the visual highlighting of the pseudocode lines
  * @param {number} lineIndex - The index of the code array to highlight
@@ -371,7 +503,20 @@ window.selectAlgo = (algoId) => {
         .map(line => `<div class = "code-line">${line}</div>`)
         .join('');
         generateTree(SEARCHING_ARRAY)
-    } 
+    } else if (algoId === 'dijkstra'){
+        currentAlgo = 'dijkstra';
+        document.getElementById('algo-title').innerText = dijkstraInfo.title;
+        document.querySelector('.content-info').innerHTML = `
+        <p>${dijkstraInfo.description}</p>
+            <p style="margin-top: 10px; color: var(--accent-color); font-weight: bold;">
+                Complexity: ${dijkstraInfo.bigO}
+            </p>
+        `;
+        codeRoot.innerHTML = dijkstraInfo.codeArr
+        .map(line => `<div class = "code-line">${line}</div>`)
+        .join('');
+        generateGraph(GRAPH)
+    }
     
     renderKey(algoId);
 };
@@ -417,10 +562,13 @@ startBtn.onclick = async () => {
         await binarySearch(bars, sleep, ()=> isSorting, ()=> (1100 - speedSlider.value), highlightLine, [...SEARCHING_ARRAY]);
     }
     else if (currentAlgo === 'bfs'){
-        await breadthFirstSearch(bars, sleep, ()=> isSorting, ()=> (1100 - speedSlider.value), highlightLine, [...SEARCHING_ARRAY])
+        await breadthFirstSearch(sleep, ()=> isSorting, ()=> (1100 - speedSlider.value), highlightLine, [...SEARCHING_ARRAY])
     }
     else if (currentAlgo === 'dfs'){
-        await depthFirstSearch(bars, sleep, ()=> isSorting, ()=> (1100 - speedSlider.value), highlightLine, [...SEARCHING_ARRAY])
+        await depthFirstSearch(sleep, ()=> isSorting, ()=> (1100 - speedSlider.value), highlightLine, [...SEARCHING_ARRAY])
+    }
+    else if (currentAlgo === 'djikstra'){
+        await djikstrasAlgorithm(sleep, ()=> isSorting, ()=> (1100 - speedSlider.value), highlightLine, [...GRAPH]);
     }
     
     
@@ -434,6 +582,9 @@ resetBtn.onclick = () => {
     } 
     else if (SEARCHING_ALGS.includes(currentAlgo)){
         (currentAlgo === 'bfs' || currentAlgo === 'dfs') ? generateTree(SEARCHING_ARRAY): generateBars(SEARCHING_ARRAY);
+        if (currentAlgo === 'dijkstra') {
+             generateGraph(GRAPH);
+        }
     }
     highlightLine(-1);
 };
