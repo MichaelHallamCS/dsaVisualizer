@@ -75,7 +75,7 @@ export async function breadthFirstSearch (bars, delay, getIsSorting, getSpeed, h
 export const bfsInfo = {
     title: "Breadth First Search",
     description: "Breadth First Search is a graph traversal algorithm that explores a graph level by level, starting from a source node and visiting all nodes at the current level before moving on to nodes on step below.'",
-    bigO: "Worst: O(V+E) | Best: O(1)",
+    bigO: "Worst: O(V+E) | Best: O(V+E)",
     codeArr: [
         "class Node {",
         "  constructor(data) {",

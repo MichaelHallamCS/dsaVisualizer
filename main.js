@@ -6,6 +6,7 @@ import {heapSort, heapInfo} from './algorithms/sorting/heapSort.js';
 import {linearSearch, linearInfo} from './algorithms/searching/linearSearch.js';
 import {binarySearch, binaryInfo} from './algorithms/searching/binarySearch.js';
 import { breadthFirstSearch, bfsInfo } from './algorithms/searching/bfs.js';
+import { depthFirstSearch, dfsInfo } from './algorithms/searching/dfs.js';
 
 const canvas = document.getElementById('visualizer-canvas');
 const startBtn = document.getElementById('start-btn');
@@ -74,6 +75,11 @@ const keys = {
     { color: 'var(--warning)',      label: 'Queued'},
     { color: 'var(--danger)',       label: 'Checking' },
     {color: 'var(--success)',       label: 'Checked'}
+    ],
+    dfs: [
+    { color: 'var(--accent-color)', label: 'Unvisited' },
+    { color: 'var(--warning)',      label: 'Partially Visited'},
+    {color: 'var(--success)',       label: 'Fully Visited'}
     ]
 }
 
@@ -353,7 +359,20 @@ window.selectAlgo = (algoId) => {
         .map(line => `<div class = "code-line">${line}</div>`)
         .join('');
         generateTree(SEARCHING_ARRAY)
-    }
+    } else if (algoId === 'dfs'){
+        currentAlgo = 'dfs';
+        document.getElementById('algo-title').innerText = dfsInfo.title;
+        document.querySelector('.content-info').innerHTML = `
+        <p>${dfsInfo.description}</p>
+            <p style="margin-top: 10px; color: var(--accent-color); font-weight: bold;">
+                Complexity: ${dfsInfo.bigO}
+            </p>
+        `;
+        codeRoot.innerHTML = dfsInfo.codeArr
+        .map(line => `<div class = "code-line">${line}</div>`)
+        .join('');
+        generateTree(SEARCHING_ARRAY)
+    } 
     
     renderKey(algoId);
 };
@@ -401,6 +420,10 @@ startBtn.onclick = async () => {
     else if (currentAlgo === 'bfs'){
         await breadthFirstSearch(bars, sleep, ()=> isSorting, ()=> (1100 - speedSlider.value), highlightLine, [...SEARCHING_ARRAY])
     }
+    else if (currentAlgo === 'dfs'){
+        await depthFirstSearch(bars, sleep, ()=> isSorting, ()=> (1100 - speedSlider.value), highlightLine, [...SEARCHING_ARRAY])
+    }
+    
     
     isSorting = false;
 };
@@ -411,7 +434,7 @@ resetBtn.onclick = () => {
         currentAlgo === 'heap-sort' ? generateTree(SORTING_ARRAY): generateBars(SORTING_ARRAY);
     } 
     else if (SEARCHING_ALGS.includes(currentAlgo)){
-        currentAlgo === 'bfs' ? generateTree(SEARCHING_ARRAY): generateBars(SEARCHING_ARRAY);
+        (currentAlgo === 'bfs' || currentAlgo === 'dfs') ? generateTree(SEARCHING_ARRAY): generateBars(SEARCHING_ARRAY);
     }
     highlightLine(-1);
 };
