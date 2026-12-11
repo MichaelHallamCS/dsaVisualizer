@@ -7,7 +7,7 @@ import {linearSearch, linearInfo} from './algorithms/searching/linearSearch.js';
 import {binarySearch, binaryInfo} from './algorithms/searching/binarySearch.js';
 import { breadthFirstSearch, bfsInfo } from './algorithms/searching/bfs.js';
 import { depthFirstSearch, dfsInfo } from './algorithms/searching/dfs.js';
-import { djikstrasAlgorithm, dijkstraInfo } from './algorithms/searching/djikstras.js';
+import { dijkstrasAlgorithm, dijkstraInfo } from './algorithms/searching/dijkstra.js';
 
 const canvas = document.getElementById('visualizer-canvas');
 const startBtn = document.getElementById('start-btn');
@@ -80,7 +80,13 @@ const keys = {
     { color: 'var(--accent-color)', label: 'Unvisited' },
     { color: 'var(--warning)',      label: 'Partially Visited'},
     {color: 'var(--success)',       label: 'Fully Visited'}
-    ]
+    ],
+    dijkstra: [
+    { color: 'var(--accent-color)', label: 'Unvisited' },
+    { color: 'var(--warning)',      label: 'Partially Visited' },
+    { color: 'var(--danger)',       label: 'Current / Relaxing' },
+    { color: 'var(--success)',      label: 'Fully Visited' }
+]
 }
 
 const GRAPH = {
@@ -319,9 +325,11 @@ function generateGraph(graph) {
         dist.classList.add('node-dist');
         dist.textContent = '∞';
         dist.style.cssText = `
-            position: absolute; top: ${R * 2 + 2}px; left: 0; width: 100%;
-            text-align: center; font-size: 11px; font-weight: normal;
-            color: var(--text-dim);
+        position: absolute; top: ${R * 2 + 2}px; left: 50%;
+        transform: translateX(-50%);
+        padding: 0 4px; border-radius: 6px;
+        font-size: 11px; font-weight: normal;
+        background-color: var(--bg-color, #0f172a); color: var(--text-dim);
         `;
 
         node.appendChild(dist);
@@ -567,8 +575,8 @@ startBtn.onclick = async () => {
     else if (currentAlgo === 'dfs'){
         await depthFirstSearch(sleep, ()=> isSorting, ()=> (1100 - speedSlider.value), highlightLine, [...SEARCHING_ARRAY])
     }
-    else if (currentAlgo === 'djikstra'){
-        await djikstrasAlgorithm(sleep, ()=> isSorting, ()=> (1100 - speedSlider.value), highlightLine, [...GRAPH]);
+    else if (currentAlgo === 'dijkstra'){
+        await dijkstrasAlgorithm(sleep, ()=> isSorting, ()=> (1100 - speedSlider.value), highlightLine, GRAPH);
     }
     
     
